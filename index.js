@@ -2,6 +2,8 @@ const express = require('express');
 const cors = require('cors');
 const dotenv = require('dotenv');
 
+const nodeMailer = require('nodemailer');
+
 const app = express();
 app.use(cors());
 dotenv.config();
@@ -9,18 +11,44 @@ app.use(express.json());
 
 const PORT = process.env.PORT;
 
+// Global Transporter function to send email using nodemailer
+const transporter = nodeMailer.createTransport({
+    service: 'gmail',
+    auth: {
+        user: process.env.EMAIL_ID,
+        pass: process.env.APP_PASSWORD
+    }
+});
+
+
 // ---------------------   Email Verification API
 app.post('/verify-email', (req, res) => {
     const userInfo = req.body;
 
     if (userInfo.EmailFor == 'SignUp') {
         const { Name, Email } = userInfo;
-        console.log(`Signup verification email to ${Name} at ${Email}`);
+
+        const mailOptions = {
+            from: process.env.EMAIL_ID,
+            to: Email,
+            subject: 'Signup Verification Email',
+            html: `<h1>Welcome ${Name}!</h1><p>Thank you for signing up.</p>`
+        }
+
+        transporter.sendMail(mailOptions);                // call transporter
     };
 
     if (userInfo.EmailFor == 'LogIn') {
         const { Email } = userInfo;
-        console.log(`Login verification email at ${Email}`);
+
+        const mailOptions = {
+            from: process.env.EMAIL_ID,
+            to: Email,
+            subject: 'Login Attempt Notification',
+            html: `<h1> Login Attempt</h1><p>We noticed a login attempt to your account.</p>`
+        }
+
+        transporter.sendMail(mailOptions);                // call transporter
     };
 });
 
