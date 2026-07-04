@@ -11,7 +11,7 @@ app.use(express.json());
 
 const PORT = process.env.PORT;
 
-// Global Transporter function to send email using nodemailer
+// Global Transporter function for sending emails using nodemailer
 const transporter = nodeMailer.createTransport({
     service: 'gmail',
     auth: {
